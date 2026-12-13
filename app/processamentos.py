@@ -1,14 +1,11 @@
 from contextlib import contextmanager
-from pathlib import Path
 import json
-import sqlite3
 from uuid import uuid4
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
-from app.config import RAIZ
-
-BANCO = RAIZ / 'veltrix.sqlite3'
+from sqlalchemy import text
+from app import persistencia
 MAX_TENTATIVAS = 3
 
 
@@ -30,6 +27,7 @@ class Saude(BaseModel):
 class Processamento(BaseModel):
     id: str
     estado: str
+    fonte: str = "manual"
     tentativas: int
     duplicatas: int
     resultado: dict | None = None
@@ -45,31 +43,22 @@ def consolidar(valores: list[int]) -> dict:
 
 @contextmanager
 def conexao():
-    db = sqlite3.connect(BANCO, timeout=10)
-    db.row_factory = sqlite3.Row
-    try:
-        with db:
-            db.execute('''CREATE TABLE IF NOT EXISTS processamento (
-                id TEXT PRIMARY KEY, entrada TEXT NOT NULL, estado TEXT NOT NULL,
-                tentativas INTEGER NOT NULL DEFAULT 0, duplicatas INTEGER NOT NULL DEFAULT 0,
-                resultado TEXT, erro TEXT)''')
-            yield db
-    finally:
-        db.close()
+    with persistencia.motor().begin() as db:
+        yield db
 
 
-def criar(solicitacao: Solicitacao) -> str:
+def criar(solicitacao: Solicitacao, fonte: str = 'manual') -> str:
     consolidar(solicitacao.valores)
     identificador = str(uuid4())
     with conexao() as db:
-        db.execute('INSERT INTO processamento(id, entrada, estado) VALUES (?, ?, ?)',
-                   (identificador, solicitacao.model_dump_json(), 'na_fila'))
+        db.execute(text('INSERT INTO processamento(id, entrada, estado, fonte) VALUES (:id, :entrada, :estado, :fonte)'),
+                   {'id': identificador, 'entrada': solicitacao.model_dump_json(), 'estado': 'na_fila', 'fonte': fonte})
     return identificador
 
 
 def consultar(identificador):
     with conexao() as db:
-        linha = db.execute('SELECT * FROM processamento WHERE id = ?', (identificador,)).fetchone()
+        linha = db.execute(text('SELECT * FROM processamento WHERE id = :id'), {'id': identificador}).mappings().first()
     if linha is None:
         return None
     dados = dict(linha)
@@ -80,36 +69,35 @@ def consultar(identificador):
 
 def publicacao_incerta(identificador):
     with conexao() as db:
-        db.execute("UPDATE processamento SET estado='publicacao_incerta' WHERE id=? AND estado='na_fila'", (identificador,))
+        db.execute(text("UPDATE processamento SET estado='publicacao_incerta' WHERE id=:id AND estado='na_fila'"), {'id': identificador})
 
 
 def executar(identificador: str, tentativa: int) -> str:
-    """Grava resultado e chave idempotente na mesma transacao SQLite.
-
-    Um worker local; BEGIN IMMEDIATE impede dois resultados para o mesmo ID.
-    Retorna a acao a executar no broker depois do commit.
-    """
+    """Bloqueia a linha ate o commit; confirma mensagem somente depois da persistencia."""
     with conexao() as db:
-        db.execute('BEGIN IMMEDIATE')
-        linha = db.execute('SELECT * FROM processamento WHERE id=?', (identificador,)).fetchone()
+        consulta = 'SELECT * FROM processamento WHERE id=:id'
+        if db.dialect.name == 'postgresql':
+            consulta += ' FOR UPDATE'
+        elif db.dialect.name == 'sqlite':
+            db.exec_driver_sql('BEGIN IMMEDIATE')
+        linha = db.execute(text(consulta), {'id': identificador}).mappings().first()
         if linha is None:
             return 'invalida'
         if linha['estado'] in ('concluido', 'falhou'):
-            db.execute('UPDATE processamento SET duplicatas=duplicatas+1 WHERE id=?', (identificador,))
-            # Uma falha final pode ser redeliverada antes do NACK original.
+            db.execute(text('UPDATE processamento SET duplicatas=duplicatas+1 WHERE id=:id'), {'id': identificador})
             return 'rejeitar' if linha['estado'] == 'falhou' and tentativa == MAX_TENTATIVAS else 'duplicada'
         if tentativa < linha['tentativas']:
-            db.execute('UPDATE processamento SET duplicatas=duplicatas+1 WHERE id=?', (identificador,))
+            db.execute(text('UPDATE processamento SET duplicatas=duplicatas+1 WHERE id=:id'), {'id': identificador})
             return 'duplicada'
         if tentativa > linha['tentativas'] + 1:
             return 'invalida'
         entrada = json.loads(linha['entrada'])
         if tentativa <= entrada['falhas_simuladas']:
             estado = 'falhou' if tentativa == MAX_TENTATIVAS else 'aguardando_retry'
-            db.execute('UPDATE processamento SET estado=?, tentativas=?, erro=? WHERE id=?',
-                       (estado, tentativa, 'Falha simulada de integracao', identificador))
+            db.execute(text('UPDATE processamento SET estado=:estado, tentativas=:tentativa, erro=:erro WHERE id=:id'),
+                       {'estado': estado, 'tentativa': tentativa, 'erro': 'Falha simulada de integracao', 'id': identificador})
             return 'rejeitar' if estado == 'falhou' else 'retry'
         resultado = consolidar(entrada['valores'])
-        db.execute("UPDATE processamento SET estado='concluido', tentativas=?, resultado=?, erro=NULL WHERE id=?",
-                   (tentativa, json.dumps(resultado), identificador))
+        db.execute(text("UPDATE processamento SET estado='concluido', tentativas=:tentativa, resultado=:resultado, erro=NULL WHERE id=:id"),
+                   {'tentativa': tentativa, 'resultado': json.dumps(resultado), 'id': identificador})
         return 'concluido'

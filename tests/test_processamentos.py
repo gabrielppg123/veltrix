@@ -5,12 +5,17 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
-from app import mensageria, processamentos, worker
+from app import mensageria, processamentos, worker, persistencia
+from sqlalchemy import create_engine
 
 
 @pytest.fixture(autouse=True)
 def banco_temporario(tmp_path, monkeypatch):
-    monkeypatch.setattr(processamentos, 'BANCO', tmp_path / 'teste.sqlite3')
+    motor = create_engine('sqlite:///' + str(tmp_path / 'teste.sqlite3'))
+    persistencia.metadados.create_all(motor)
+    monkeypatch.setattr(persistencia, 'motor', lambda: motor)
+    yield
+    motor.dispose()
 
 
 def criar(falhas=0):

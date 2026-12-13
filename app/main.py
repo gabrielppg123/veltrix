@@ -1,10 +1,10 @@
 import logging
 from fastapi import FastAPI, HTTPException
 
-from app import mensageria, processamentos
+from app import mensageria, processamentos, credora
 from app.processamentos import Plataforma, Saude, Solicitacao, Processamento
 
-app = FastAPI(title='Veltrix', description='Data Intelligence & Integration Platform', version='0.2.0')
+app = FastAPI(title='Veltrix', description='Data Intelligence & Integration Platform', version='0.3.0')
 log = logging.getLogger('veltrix.api')
 
 
@@ -20,8 +20,12 @@ def consultar_saude():
 
 @app.post('/processamentos', tags=['Processamentos'], response_model=Processamento, status_code=202)
 def solicitar_processamento(solicitacao: Solicitacao):
+    return enfileirar(solicitacao)
+
+
+def enfileirar(solicitacao: Solicitacao, fonte: str = "manual"):
     try:
-        identificador = processamentos.criar(solicitacao)
+        identificador = processamentos.criar(solicitacao, fonte)
     except ValueError as erro:
         raise HTTPException(status_code=422, detail=str(erro)) from erro
     try:
@@ -39,3 +43,12 @@ def consultar_processamento(identificador: str):
     if resultado is None:
         raise HTTPException(status_code=404, detail='Processamento nao encontrado')
     return resultado
+
+
+@app.post('/integracoes/credora/recebiveis', tags=['Integracoes'], response_model=Processamento, status_code=202)
+def importar_recebiveis():
+    try:
+        valores = credora.consultar_saldos()
+    except credora.IntegracaoIndisponivel as erro:
+        raise HTTPException(status_code=502, detail=str(erro)) from erro
+    return enfileirar(Solicitacao(valores=valores), fonte='credora')

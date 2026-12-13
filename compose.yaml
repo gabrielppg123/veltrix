@@ -1,0 +1,20 @@
+name: veltrix
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    hostname: veltrix-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?execute scripts/configurar_local.py}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?execute scripts/configurar_local.py}
+    ports:
+      - '127.0.0.1:5673:5672'
+      - '127.0.0.1:15673:15672'
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 10s
+      retries: 12
+volumes:
+  rabbitmq-data:

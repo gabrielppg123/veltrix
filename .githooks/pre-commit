@@ -1,0 +1,5 @@
+#!/bin/sh
+
+echo "[Veltrix] Verificando credenciais com Gitleaks..."
+
+gitleaks git --staged --redact --no-banner

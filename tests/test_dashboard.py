@@ -47,5 +47,5 @@ def test_dashboard_indisponivel(monkeypatch):
 def test_arquivos_estaticos_e_contrato(cliente):
     assert cliente.get('/static/dashboard.css').status_code == 200
     assert cliente.get('/static/dashboard.js').status_code == 200
-    assert cliente.get('/').json()['versao'] == '0.4.0'
+    assert cliente.get('/').json()['versao'] == '1.0.0'
     assert '/dashboard' not in cliente.get('/openapi.json').json()['paths']

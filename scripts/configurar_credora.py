@@ -1,5 +1,5 @@
-from pathlib import Path
 from getpass import getpass
+from pathlib import Path
 
 arquivo = Path(__file__).resolve().parents[1] / '.env'
 if not arquivo.exists():

@@ -1,12 +1,13 @@
+import json
 from types import SimpleNamespace
 from unittest.mock import Mock
-import json
 
 import pytest
 from fastapi.testclient import TestClient
-from app.main import app
-from app import mensageria, processamentos, worker, persistencia
 from sqlalchemy import create_engine
+
+from app import mensageria, persistencia, processamentos, worker
+from app.main import app
 
 
 @pytest.fixture(autouse=True)

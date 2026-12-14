@@ -1,7 +1,9 @@
 from unittest.mock import Mock
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+
 from app import persistencia, processamentos
 from app.main import app
 

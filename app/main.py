@@ -1,8 +1,9 @@
 import logging
+
 from fastapi import FastAPI, HTTPException
 
-from app import mensageria, processamentos, credora, web
-from app.processamentos import Plataforma, Saude, Solicitacao, Processamento
+from app import credora, mensageria, processamentos, web
+from app.processamentos import Plataforma, Processamento, Saude, Solicitacao
 
 app = FastAPI(title='Veltrix', description='Data Intelligence & Integration Platform', version='0.4.0')
 log = logging.getLogger('veltrix.api')

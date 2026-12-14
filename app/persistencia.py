@@ -1,7 +1,9 @@
 """Banco relacional: PostgreSQL em execucao, SQLite isolado nos testes."""
 from functools import lru_cache
-from sqlalchemy import create_engine, MetaData, Table, Column, Text, Integer
+
+from sqlalchemy import Column, Integer, MetaData, Table, Text, create_engine
 from sqlalchemy.engine import URL
+
 from app.config import configuracao
 
 metadados = MetaData()

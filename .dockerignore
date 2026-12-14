@@ -1,0 +1,21 @@
+# Allow only build inputs. Credentials and local databases never enter the context.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!alembic.ini
+!app/
+!app/**
+!migrations/
+!migrations/**
+!scripts/
+!scripts/testar_mensageria.py
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.pem
+**/*.key

@@ -1,5 +1,6 @@
 import httpx
 from sqlalchemy import text
+
 from app import credora, persistencia, processamentos
 from scripts.testar_mensageria import BASE, esperar
 

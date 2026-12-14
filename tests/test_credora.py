@@ -1,9 +1,11 @@
 from decimal import Decimal
 from unittest.mock import Mock
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from app import credora, persistencia, mensageria, processamentos
+
+from app import credora, mensageria, persistencia, processamentos
 from app.main import app
 
 

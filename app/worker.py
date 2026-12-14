@@ -42,8 +42,8 @@ def main():
                 canal.start_consuming()
         except KeyboardInterrupt:
             return
-        except Exception as erro:
-            log.warning('Conexao/processamento interrompido (%s); reconectando.', type(erro).__name__)
+        except Exception:
+            log.exception('Conexao/processamento interrompido; reconectando.')
             time.sleep(3)
 
 

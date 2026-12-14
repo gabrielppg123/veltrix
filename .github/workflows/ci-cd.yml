@@ -1,0 +1,70 @@
+name: Veltrix - CI/CD
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: veltrix-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ci-pr:
+    name: CI - Pull request
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks, Ruff e Pytest
+        run: bash scripts/ci-validar.sh
+      - name: Build da imagem
+        run: docker build -t veltrix:ci .
+      - name: Smoke test integrado
+        run: bash scripts/ci-smoke.sh veltrix:ci
+  entrega:
+    name: CI e entrega continua - main
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks, Ruff e Pytest
+        run: bash scripts/ci-validar.sh
+      - name: Build da imagem
+        run: docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t veltrix:ci .
+      - name: Smoke test integrado
+        run: bash scripts/ci-smoke.sh veltrix:ci
+      - name: Publicar imagem versionada no GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag veltrix:ci "$image"
+          docker push "$image"
+          echo "IMAGE_REF=$image" >> "$GITHUB_ENV"
+          echo "IMAGE_ID=$(docker image inspect --format '{{.Id}}' "$image")" >> "$GITHUB_ENV"
+      - name: Baixar e validar a imagem entregue
+        run: |
+          set -euo pipefail
+          docker image rm "$IMAGE_REF" veltrix:ci
+          docker pull "$IMAGE_REF"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE_REF")" = "$IMAGE_ID"
+          bash scripts/ci-smoke.sh "$IMAGE_REF"
+          echo "Imagem entregue e validada: $IMAGE_REF" >> "$GITHUB_STEP_SUMMARY"
+      - name: Encerrar sessao do registro
+        if: always()
+        run: docker logout ghcr.io

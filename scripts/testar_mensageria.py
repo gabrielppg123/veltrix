@@ -1,6 +1,8 @@
 """Smoke test com API, worker e RabbitMQ reais; executar da raiz como modulo."""
 import time
+
 import httpx
+
 from app import mensageria
 
 BASE = 'http://127.0.0.1:8095'

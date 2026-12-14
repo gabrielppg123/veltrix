@@ -1,4 +1,5 @@
 from alembic import context
+
 from app.persistencia import metadados, motor
 
 if context.is_offline_mode():

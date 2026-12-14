@@ -1,11 +1,13 @@
-from contextlib import contextmanager
 import json
-from uuid import uuid4
+from contextlib import contextmanager
 from decimal import Decimal
+from uuid import uuid4
 
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+
 from app import persistencia
+
 MAX_TENTATIVAS = 3
 
 

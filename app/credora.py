@@ -1,7 +1,9 @@
 """Adaptador de leitura da API Credora. Somente valores, sem dados pessoais."""
-from decimal import Decimal, InvalidOperation
 import json
+from decimal import Decimal, InvalidOperation
+
 import httpx
+
 from app.config import configuracao
 from app.processamentos import consolidar
 

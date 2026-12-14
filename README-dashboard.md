@@ -12,4 +12,4 @@ A interface local em `/dashboard` utiliza templates Jinja2 com herança, CSS e J
 
 ## Escopo
 
-Indicadores contam execuções, e não recebíveis únicos. Os valores financeiros são exibidos por execução para evitar dupla contagem de importações repetidas. A tabela é limitada a 50 registros por origem, ordenados por UUID (o modelo atual não tem data de criação). Não há nova migration. A aplicação permanece restrita ao laboratório local: autenticação própria e outbox transacional continuam pendentes. Não exponha a API na internet.
+Indicadores contam execuções, e não recebíveis únicos. Os valores financeiros são exibidos por execução para evitar dupla contagem de importações repetidas. A tabela é limitada a 50 registros por origem, ordenados por UUID (o modelo atual não tem data de criação). Não há nova migration. A V1 utiliza execução local. Autenticação própria e outbox transacional são pontos de evolução da arquitetura. Por segurança, mantenha a API restrita ao ambiente local.

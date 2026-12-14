@@ -37,6 +37,6 @@ flowchart TD
     M -->|No| F[CI only]
 ```
 
-O runner usa credenciais aleatórias temporárias e `GITHUB_TOKEN` para a entrega. A imagem executa como usuário `veltrix`. O smoke testa migrations, dashboard, health e mensageria, mas não a Credora local. Nenhum ambiente de produção permanente é criado.
+O runner usa credenciais aleatórias temporárias e `GITHUB_TOKEN` para a entrega. A imagem executa como usuário `veltrix`. O smoke testa migrations, dashboard, health e mensageria, mas não a Credora local. A execução do runner é temporária; a imagem versionada permanece disponível no GHCR.
 
 See [CI/CD notes](../README-ci-cd.md) and [ADR 0002](adr/0002-postgresql-integracao-credora.md).

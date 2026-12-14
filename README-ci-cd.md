@@ -6,4 +6,4 @@ Os testes de unidade usam SQLite temporário e mocks. O smoke test usa PostgreSQ
 
 Credenciais de infraestrutura são geradas por execução, armazenadas em arquivo temporário com acesso restrito e descartadas ao final. O token de publicação é o GITHUB_TOKEN do workflow, limitado ao job de entrega. Nenhum PAT é necessário. O script de smoke test destina-se exclusivamente ao runner efêmero e remove apenas o projeto Compose isolado dessa execução.
 
-A entrega não é um deploy em produção. Antes de ativar Actions em repositório privado, confira a cota e o orçamento da conta. Não há runner próprio, nem infraestrutura cloud permanente.
+A etapa de entrega disponibiliza a imagem versionada; a implantação permanente não faz parte deste workflow. Antes de ativar Actions em repositório privado, confira a cota e o orçamento da conta. Não há runner próprio, nem infraestrutura cloud permanente.

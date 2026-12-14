@@ -11,4 +11,4 @@ Atualização sobre 0.2.0. Preserve `.git`, `.venv`, `.env`, SQLite anterior e v
 7. Em janelas separadas, inicie `python -m app.worker` e `python -m uvicorn app.main:app --host 127.0.0.1 --port 8095 --reload`.
 8. Execute `python -m scripts.testar_mensageria` para regressão e `python -m scripts.testar_credora` para integração real. O teste compara duas leituras da Credora: não altere a base fonte durante sua execução.
 
-As dependências diretas foram fixadas; o lockfile completo será tratado na fase de CI/CD. A integração usa HTTP Basic sobre loopback com dados fictícios. Os resultados anteriores em SQLite não são migrados. Veja ADR 0002 para limitações.
+As dependências diretas foram fixadas; o lockfile completo será tratado na fase de CI/CD. A integração local utiliza HTTP Basic sobre loopback e dados sintéticos. Os resultados anteriores em SQLite não são migrados. Veja ADR 0002 para limitações.

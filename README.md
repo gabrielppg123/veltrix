@@ -6,7 +6,7 @@
 
 [![CI/CD](https://github.com/gabrielppg123/veltrix/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/gabrielppg123/veltrix/actions/workflows/ci-cd.yml)
 
-Veltrix é um projeto próprio de portfólio que demonstra a integração entre sistemas, a consolidação assíncrona de recebíveis fictícios e a entrega automatizada de software. A plataforma consome a API da Credora (Java/Spring Boot) com acesso de leitura, valida o contrato financeiro e apresenta resultados em um dashboard operacional.
+Veltrix é uma plataforma de integração de sistemas e inteligência de recebíveis, com processamento assíncrono e entrega automatizada de software. O projeto utiliza dados financeiros sintéticos para validação funcional. A plataforma consome a API da Credora (Java/Spring Boot) com acesso de leitura, valida o contrato financeiro e apresenta resultados em um dashboard operacional.
 
 ![Dashboard Veltrix — demonstração local, imagem Docker](docs/evidence/dashboard-container.webp)
 
@@ -76,13 +76,13 @@ $pytestTemp = Join-Path $PWD ".venv\pytest-temp-$([guid]::NewGuid())"
 
 Com a API e o worker locais ativos, `python -m scripts.testar_mensageria` (no ambiente virtual) executa quatro cenários reais; `python -m scripts.testar_credora` verifica a integração local com a Credora disponível. Veja [CI/CD](README-ci-cd.md) para o pipeline remoto. O GHCR usa tags `sha-<commit>`; uma release Git não equivale a uma tag semântica de imagem.
 
-## Resultados demonstrados
+## Resultados de validação
 
 - 23 testes automatizados aprovados localmente após a análise Ruff.
 - Quatro cenários reais de mensageria: sucesso, duplicidade, retry e falha terminal/DLQ.
-- Integração local: 51 recebíveis fictícios e R$ 75.663,76 consolidados em uma execução demonstrativa.
+- Integração local: 51 recebíveis fictícios e R$ 75.663,76 consolidados em uma execução integrada.
 - [Pipeline bem-sucedido na main](https://github.com/gabrielppg123/veltrix/actions/runs/49300938856), job em 1m57s, com publicação e validação da imagem entregue.
 
-## Limites da V1
+## Escopo técnico e evolução
 
-Laboratório de portfólio, não um serviço em produção. Não há autenticação própria da API, outbox transacional, garantia exactly-once, HA ou deploy permanente. O health check HTTP não verifica todas as dependências. A importação é um snapshot de até 1000 parcelas, não incremental; indicadores contam execuções e a tabela lista até 50 registros por origem, ordenados por UUID, sem coluna temporal. Não somar importações repetidas como se fossem recebíveis únicos. O pipeline remoto não acessa a Credora local; o gatilho de PR ainda requer demonstração separada. Dependências diretas estão fixadas, não há lockfile transitivo completo. Não expor a API ou usar dados reais. Credenciais locais ficam em `.env` excluído do Git e do build; o CI usa credenciais temporárias e o token nativo do workflow. Consulte os [ADRs](docs/adr/) para decisões e limitações históricas.
+A V1 utiliza execução local e entrega de imagens versionadas no GHCR. A evolução para implantação permanente inclui autenticação própria da API, outbox transacional e alta disponibilidade. A mensageria não oferece garantia exactly-once. O health check HTTP não verifica todas as dependências. A importação é um snapshot de até 1000 parcelas, não incremental; indicadores contam execuções e a tabela lista até 50 registros por origem, ordenados por UUID, sem coluna temporal. Não somar importações repetidas como se fossem recebíveis únicos. O pipeline remoto não acessa a Credora local; o gatilho de PR ainda requer demonstração separada. Dependências diretas estão fixadas, não há lockfile transitivo completo. **Segurança:** a API ainda não possui autenticação própria; mantenha o acesso restrito ao ambiente local e utilize somente dados sintéticos. Credenciais locais ficam em `.env` excluído do Git e do build; o CI usa credenciais temporárias e o token nativo do workflow. Consulte os [ADRs](docs/adr/) para decisões e limitações históricas.

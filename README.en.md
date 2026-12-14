@@ -6,7 +6,7 @@
 
 [![CI/CD](https://github.com/gabrielppg123/veltrix/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/gabrielppg123/veltrix/actions/workflows/ci-cd.yml)
 
-Veltrix is a personal portfolio project demonstrating system integration, asynchronous consolidation of synthetic financial receivables, and automated software delivery. It reads the Credora Java/Spring Boot API using a read-only account, validates monetary values and exposes processing results in an operations dashboard.
+Veltrix is a system integration and receivables intelligence platform featuring asynchronous processing and automated software delivery. It uses synthetic financial data for functional validation. It reads the Credora Java/Spring Boot API using a read-only account, validates monetary values and exposes processing results in an operations dashboard.
 
 ![Veltrix dashboard in a local Docker container](docs/evidence/dashboard-container.webp)
 
@@ -55,8 +55,8 @@ $pytestTemp = Join-Path $PWD ".venv\pytest-temp-$([guid]::NewGuid())"
 
 With the local API and worker running, use `python -m scripts.testar_mensageria` from the virtual environment to exercise real messaging, and `python -m scripts.testar_credora` with Credora available to exercise local integration.
 
-Demonstrated results: 23 passing local automated tests, four real messaging scenarios, 51 synthetic receivables totaling BRL 75,663.76 in a local integration run, and a [successful main-branch CI/CD job](https://github.com/gabrielppg123/veltrix/actions/runs/49300938856) in 1m57s, including publishing and pulling the delivered image. The GHCR image uses a commit SHA tag. See [CI/CD notes](README-ci-cd.md).
+Validation results: 23 passing local automated tests, four real messaging scenarios, 51 synthetic receivables totaling BRL 75,663.76 in a local integration run, and a [successful main-branch CI/CD job](https://github.com/gabrielppg123/veltrix/actions/runs/49300938856) in 1m57s, including publishing and pulling the delivered image. The GHCR image uses a commit SHA tag. See [CI/CD notes](README-ci-cd.md).
 
-## Scope and limitations
+## Technical scope and evolution
 
-Portfolio demonstration, not a production service. No API authentication, transactional outbox, exactly-once guarantee, high availability or permanent deployment. HTTP health is a liveness check, not a full dependency check. Import snapshots contain up to 1,000 installments; the dashboard counts executions rather than unique receivables and lists up to 50 records per source ordered by UUID, not timestamp. The remote runner does not access local Credora; pull-request execution still needs separate validation. Direct dependencies are pinned, but there is no full transitive lockfile. Do not expose the unauthenticated API or process real customer data. Local credentials are excluded from Git and Docker build context; CI credentials are ephemeral. Architectural decisions are recorded in [ADRs](docs/adr/).
+V1 targets local execution and delivery of versioned images through GHCR. Evolution toward permanent deployment includes API authentication, a transactional outbox and high availability. Messaging does not provide an exactly-once guarantee. HTTP health is a liveness check, not a full dependency check. Import snapshots contain up to 1,000 installments; the dashboard counts executions rather than unique receivables and lists up to 50 records per source ordered by UUID, not timestamp. The remote runner does not access local Credora; pull-request execution still needs separate validation. Direct dependencies are pinned, but there is no full transitive lockfile. **Security:** the API does not yet implement its own authentication; restrict access to the local environment and use synthetic data only. Local credentials are excluded from Git and Docker build context; CI credentials are ephemeral. Architectural decisions are recorded in [ADRs](docs/adr/).

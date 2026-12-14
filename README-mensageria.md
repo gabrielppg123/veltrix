@@ -1,6 +1,6 @@
-# Veltrix 0.2.0 — Laboratório RabbitMQ
+# Veltrix 0.2.0 — Mensageria com RabbitMQ
 
-Requisitos: Python virtualenv existente, Docker Desktop, portas 5673, 15673 e 8095 livres. Execute na raiz. A aplicação local usa apenas dados fictícios.
+Requisitos: Python virtualenv existente, Docker Desktop, portas 5673, 15673 e 8095 livres. Execute na raiz. A execução local utiliza dados sintéticos para validação.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -23,4 +23,4 @@ Em uma terceira janela, execute ` .\.venv\Scripts\python.exe -m scripts.testar_m
 
 POST /processamentos com `{"valores":[10000,20000,3050],"falhas_simuladas":0}` retorna um ID. GET /processamentos/{id} retorna estado e resultado. Valores em centavos. O smoke test demonstra sucesso, duplicidade, retry e DLQ. A DLQ permanece com mensagens para inspeção. O health check /health indica apenas processo HTTP ativo, não a saúde do broker.
 
-Veja `docs/adr/0001-mensageria-local.md` para decisões e limitações. Não usar este laboratório como serviço de produção.
+Veja `docs/adr/0001-mensageria-local.md` para decisões e limitações. Mantenha a API restrita ao ambiente local enquanto não houver autenticação própria.
